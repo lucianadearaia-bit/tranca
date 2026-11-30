@@ -191,7 +191,7 @@ summary{cursor:pointer;font-weight:700;color:var(--red-dark);min-height:32px}
    (Configurações do projeto > Seus apps > app da Web). Enquanto for null,
    o app roda em modo demonstração, com os dados salvos só no navegador. */
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDojl2YmO9h7WQsGv2b5o_gdESZlFStdXI",
+  apiKey: "AIzaSyDojl2Ym09h7WQsGv2b5o_gdESZlFStdxI",
   authDomain: "tranca-37cd1.firebaseapp.com",
   projectId: "tranca-37cd1",
   storageBucket: "tranca-37cd1.firebasestorage.app",
@@ -792,7 +792,14 @@ const forms = {
     const btn = f.querySelector('button'); const err = f.querySelector('#login-err');
     btn.disabled = true; err.textContent = '';
     try { await S.store.login(f.pw.value); }
-    catch (e) { err.textContent = e.code === 'auth/too-many-requests' ? 'Muitas tentativas. Aguarde alguns minutos.' : 'Senha incorreta.'; btn.disabled = false; }
+    catch (e) {
+      const msg = e.code === 'auth/too-many-requests' ? 'Muitas tentativas. Aguarde alguns minutos.'
+        : e.code === 'auth/unauthorized-domain' ? 'Domínio não autorizado no Firebase.'
+        : e.code === 'auth/invalid-api-key' || String(e.code || '').includes('api-key') ? 'Configuração Firebase inválida.'
+        : e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email' ? 'Senha incorreta.'
+        : ('Falha no login' + (e.code ? ' (' + e.code + ')' : '.'));
+      err.textContent = msg; btn.disabled = false;
+    }
   },
   async game(f) {
     const id = f.dataset.id;
