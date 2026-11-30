@@ -310,7 +310,10 @@ function loginView() {
        <button class="btn secondary" data-action="demo-login" data-role="editora">Entrar como editora</button></div>`
     : `<form data-form="login"><h1>Tranca</h1>
        <label for="pw">Senha</label><input id="pw" name="pw" type="password" autocomplete="current-password" required>
-       <div class="stack"><button class="btn full" type="submit">Entrar</button></div>
+       <div class="stack">
+         <button class="btn full" type="submit" name="role" value="leitura">Entrar para visualizar</button>
+         <button class="btn secondary full" type="submit" name="role" value="editora">Entrar para editar</button>
+       </div>
        <p class="err" id="login-err" role="alert"></p></form>`;
   return `<div class="login"><img class="login-logo" src="${LOGO}" alt="Tranca" width="220" height="220"><div class="card login-card" data-suit="♥">${inner}</div></div>`;
 }
@@ -624,10 +627,10 @@ const FirebaseStore = {
       S.games = m; gotG = true; changed();
     }, fail));
   },
-  async login(pw) {
+  async login(pw, role = 'leitura') {
     const { signInWithEmailAndPassword } = this.authMod;
-    try { await signInWithEmailAndPassword(this.auth, ACCOUNTS.leitura, pw); }
-    catch { await signInWithEmailAndPassword(this.auth, ACCOUNTS.editora, pw); }
+    const email = role === 'editora' ? ACCOUNTS.editora : ACCOUNTS.leitura;
+    await signInWithEmailAndPassword(this.auth, email, pw);
   },
   logout() { return this.authMod.signOut(this.auth); },
   savePerson(p) { return this.fs.setDoc(this.fs.doc(this.db, 'persons', p.id), clean(p)); },
@@ -788,17 +791,21 @@ async function ensurePlayers(text) {
 }
 
 const forms = {
-  async login(f) {
-    const btn = f.querySelector('button'); const err = f.querySelector('#login-err');
-    btn.disabled = true; err.textContent = '';
-    try { await S.store.login(f.pw.value); }
+  async login(f, btn) {
+    const err = f.querySelector('#login-err');
+    const role = btn?.value === 'editora' ? 'editora' : 'leitura';
+    const buttons = [...f.querySelectorAll('button[type=submit]')];
+    buttons.forEach(b => { b.disabled = true; });
+    err.textContent = '';
+    try { await S.store.login(f.pw.value, role); }
     catch (e) {
       const msg = e.code === 'auth/too-many-requests' ? 'Muitas tentativas. Aguarde alguns minutos.'
         : e.code === 'auth/unauthorized-domain' ? 'Domínio não autorizado no Firebase.'
         : e.code === 'auth/invalid-api-key' || String(e.code || '').includes('api-key') ? 'Configuração Firebase inválida.'
-        : e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email' ? 'Senha incorreta.'
+        : e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email' ? 'Senha incorreta para este acesso.'
         : ('Falha no login' + (e.code ? ' (' + e.code + ')' : '.'));
-      err.textContent = msg; btn.disabled = false;
+      err.textContent = msg;
+      buttons.forEach(b => { b.disabled = false; });
     }
   },
   async game(f) {
