@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2C2C2C">
+<title>Tranca · Ranking do dia</title>
+<link rel="icon" href="assets/img/logo.jpeg">
+<style>
+:root{
+  --red:#E83324; --red-dark:#C42A1D;
+  --ink:#1A1A1A; --charcoal:#2C2C2C; --charcoal-2:#3A3A3A;
+  --bg:#F2F2F2; --surface:#FFFFFF; --muted:#6B6B6B;
+  --line:rgba(26,26,26,.12); --radius:14px;
+}
+*{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;
+  font-family:"Segoe UI","Trebuchet MS",Geneva,Verdana,sans-serif;
+  line-height:1.45;color:var(--ink);background-color:var(--charcoal);
+}
+a{color:var(--red-dark)}
+img{max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.demo{background:#F6D365;color:#3A2A00;text-align:center;padding:.4rem .75rem;font-size:.85rem}
+.top{position:sticky;top:0;z-index:10;background:rgba(44,44,44,.96);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.12)}
+.top-inner{max-width:980px;margin:auto;padding:.45rem 1rem;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"brand nav right";align-items:center;gap:.4rem 1rem}
+.brand{grid-area:brand;display:flex}
+.brand img{width:52px;height:52px;display:block;border-radius:8px;object-fit:cover;background:#fff}
+.tabs{grid-area:nav;display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none}
+.tabs a{color:#fff;text-decoration:none;padding:.5rem .95rem;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;font-weight:600}
+.tabs a.active{background:var(--red)}
+.tabs a:focus-visible,.btn:focus-visible{outline:3px solid rgba(232,51,36,.45);outline-offset:2px}
+.top-right{grid-area:right;display:flex;gap:.5rem;align-items:center}
+
+main{max-width:980px;margin:auto;padding:1rem}
+.card{position:relative;background:var(--surface);border-radius:var(--radius);box-shadow:0 8px 22px rgba(0,0,0,.28);padding:1.1rem 1.2rem;margin-bottom:1.1rem}
+.card::before{content:attr(data-suit);position:absolute;top:.55rem;right:.8rem;color:var(--red);opacity:.45;font-size:1.3rem;line-height:1}
+.card h1,.card h2{margin:0 0 .35rem;color:var(--red-dark);line-height:1.2}
+.card h1{font-size:1.5rem}
+.card h2{font-size:1.2rem}
+.sub{margin:0 0 .75rem;color:var(--muted)}
+.hint{color:var(--muted);font-size:.9rem;margin:.3rem 0 .8rem}
+.muted{color:var(--muted)}
+.empty{color:var(--muted);font-style:italic}
+.back{display:inline-block;margin-bottom:.4rem;text-decoration:none;font-weight:600}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:.4rem 0 .9rem}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1rem;border-radius:10px;border:2px solid var(--red);background:var(--red);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--red-dark);border-color:var(--red-dark)}
+.btn.secondary{background:transparent;color:var(--red-dark);border-color:var(--red-dark)}
+.btn.secondary:hover{background:rgba(232,51,36,.08)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.btn.danger{background:transparent;color:#A10F0F;border-color:#A10F0F}
+.btn.sm{min-height:38px;padding:.3rem .7rem;font-size:.9rem}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -.3rem}
+table.rank{width:100%;border-collapse:collapse}
+.rank th,.rank td{padding:.55rem .45rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.rank th{font-size:.82rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.rank .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .pts{font-size:1.2rem;font-weight:800}
+.rank tbody tr:hover{background:rgba(242,242,242,.8)}
+.pos{display:inline-grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;font-weight:800;background:rgba(26,26,26,.08)}
+.pos.p1{background:#D9B23B;color:#3A2A00}
+.pos.p2{background:#C4C4C4;color:#2B2B2B}
+.pos.p3{background:#C98A4B;color:#fff}
+.person{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-weight:600}
+
+.ev-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.ev{position:relative;display:flex;flex-direction:column;gap:.15rem;background:var(--bg);border-radius:12px;padding:1rem 1.1rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 10px rgba(0,0,0,.08);min-height:44px}
+.ev:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.14)}
+.ev-date{font-size:1.7rem;font-weight:800;color:var(--red-dark);line-height:1.1}
+.ev-suit{position:absolute;top:.6rem;right:.8rem;color:var(--red);font-size:1.3rem}
+.ev-meta{margin-top:.35rem;font-size:.88rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.75rem;font-weight:800;padding:.1rem .55rem;border-radius:999px;background:rgba(26,26,26,.1);text-transform:uppercase;letter-spacing:.03em;vertical-align:middle}
+.tag.realizado{background:#C8E6C9;color:#1D4A2C}
+.tag.agendado{background:#FFCDD2;color:#5A1020}
+
+label{display:block;font-weight:700;margin:.7rem 0 .25rem}
+input,select,textarea{font:inherit;min-height:44px;padding:.45rem .6rem;border-radius:9px;border:1px solid #BDBDBD;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:88px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(232,51,36,.35);outline-offset:1px}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:1rem 0 0;padding:.6rem .9rem .9rem}
+legend{font-weight:800;color:var(--red-dark);padding:0 .3rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 1rem}
+.checks{display:flex;flex-wrap:wrap;gap:.4rem .9rem}
+.check{display:inline-flex;align-items:center;gap:.4rem;font-weight:600;margin:.25rem 0;min-height:40px}
+.check input{width:22px;height:22px;min-height:0}
+input.score{width:4.6rem;text-align:center;padding:.35rem .3rem}
+.form-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end;margin-top:1.1rem}
+.result{margin-top:.9rem;padding:.8rem 1rem;border-radius:12px;background:var(--bg);border:2px dashed rgba(232,51,36,.4)}
+.result p{margin:.2rem 0}
+details{margin-top:.8rem}
+summary{cursor:pointer;font-weight:700;color:var(--red-dark);min-height:32px}
+.mini{font-size:.9rem}
+.mini th,.mini td{padding:.3rem .5rem}
+
+.person-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--line)}
+.inline-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:1rem}
+.inline-form input{flex:1 1 180px;width:auto}
+.inline-form label{margin:0;flex-basis:100%}
+.players-edit{list-style:none;margin:.6rem 0 0;padding:0}
+.players-edit li{display:flex;gap:.5rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--line)}
+.players-edit li span{flex:1;font-weight:600}
+.sumulas{list-style:none;margin:0;padding:0}
+.sumulas li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--line)}
+
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem 1rem;gap:1.2rem}
+.login-logo{width:min(220px,62vw);height:auto;border-radius:16px;background:#fff;padding:.5rem;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.login-card{width:100%;max-width:380px}
+.login-card h1{text-align:center}
+.stack{display:flex;flex-direction:column;gap:.6rem;margin-top:.8rem}
+.err{color:#A10F0F;font-weight:700;min-height:1.4em;margin:.6rem 0 0}
+.loading{color:#fff;text-align:center;padding:4rem 1rem;font-size:1.1rem}
+
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,150%);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .25s;z-index:50;max-width:calc(100vw - 2rem);text-align:center}
+#toast.show{transform:translate(-50%,0)}
+
+.sheet{background:#fff;color:#1A1A1A;padding:20px 26px;font-family:"Segoe UI","Trebuchet MS",Geneva,Verdana,sans-serif}
+.sheet-head{display:flex;align-items:center;gap:18px;border-bottom:3px solid #E83324;padding-bottom:10px;margin-bottom:10px}
+.sheet-head img{width:100px;height:100px;border-radius:12px;object-fit:cover}
+.sheet h1{margin:0;color:#C42A1D;font-size:24px;line-height:1.15}
+.sheet-head p{margin:4px 0 0;font-size:14px}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px}
+.sheet th,.sheet td{padding:4px 8px;border-bottom:1px solid #DDD;text-align:left}
+.sheet th{font-size:11px;text-transform:uppercase;color:#6B6B6B}
+.sheet .num{text-align:right;font-variant-numeric:tabular-nums}
+.sheet .pts{font-weight:800}
+.sheet-foot{font-size:11px;color:#6B6B6B;margin:10px 0 0}
+.sheet-img{width:1080px;padding:48px 56px}
+.sheet-img .sheet-head{gap:28px;padding-bottom:20px;margin-bottom:16px;border-bottom-width:5px}
+.sheet-img .sheet-head img{width:170px;height:170px}
+.sheet-img h1{font-size:46px}
+.sheet-img .sheet-head p{font-size:24px}
+.sheet-img table{font-size:28px}
+.sheet-img th{font-size:18px}
+.sheet-img th,.sheet-img td{padding:11px 14px}
+.sheet-img .sheet-foot{font-size:20px;margin-top:18px}
+.sheet-host{position:fixed;left:-20000px;top:0}
+.sheet-folha{page:folha}
+.sheet-folha .sheet-head{margin-bottom:8px;padding-bottom:6px}
+.sheet-folha .sheet-head img{width:64px;height:64px}
+.sheet-folha table{table-layout:fixed;font-size:13px}
+.sheet-folha th,.sheet-folha td{border:1px solid #9A9184;text-align:center;padding:2px 4px}
+.sheet-folha th{background:#F2F2F2;color:#1A1A1A;font-size:10px;line-height:1.2}
+.sheet-folha th.c-nm{width:28%}
+.sheet-folha td{height:var(--row,7mm)}
+.sheet-folha td.nm{text-align:left;font-weight:600;white-space:nowrap;overflow:hidden}
+.sheet-folha .sum{background:#FAFAFA}
+#print-area{display:none}
+@page{size:A4;margin:12mm}
+@page folha{size:A4 landscape;margin:8mm}
+@media print{
+  body{background:#fff!important}
+  #app,#toast{display:none!important}
+  #print-area{display:block!important}
+  .sheet{padding:0;background:#fff}
+  .sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+@media (max-width:640px){
+  html{font-size:16px}
+  .top-inner{grid-template-columns:auto 1fr;grid-template-areas:"brand right" "nav nav";padding:.4rem .75rem}
+  .top-right{justify-self:end}
+  .brand img{width:44px;height:44px}
+  main{padding:.75rem}
+  .card{padding:1rem .9rem}
+  .card h1{font-size:1.3rem}
+  .hide-sm{display:none}
+  .rank th,.rank td{padding:.5rem .3rem}
+  .pos{width:1.9rem;height:1.9rem}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar .actions .btn{flex:1}
+  .form-actions .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Carregando…</div></div>
+<div id="print-area" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+/* Configuração do Firebase: cole aqui o objeto firebaseConfig do console
+   (Configurações do projeto > Seus apps > app da Web). Enquanto for null,
+   o app roda em modo demonstração, com os dados salvos só no navegador. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDojl2YmO9h7WQsGv2b5o_gdESZlFStdXI",
+  authDomain: "tranca-37cd1.firebaseapp.com",
+  projectId: "tranca-37cd1",
+  storageBucket: "tranca-37cd1.firebasestorage.app",
+  messagingSenderId: "602631032488",
+  appId: "1:602631032488:web:dc247096a23e474bc1bc9d"
+};
+
+const ACCOUNTS = { leitura: 'leitura@tranca.app', editora: 'editora@tranca.app' };
+const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
+const H2C = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+const LOGO = 'assets/img/logo.jpeg';
+const DEFAULT_TABLE = [
+  {min:0,max:100,win:10,lose:10},{min:110,max:300,win:11,lose:9},{min:310,max:500,win:12,lose:8},
+  {min:510,max:800,win:13,lose:7},{min:810,max:1000,win:14,lose:6},{min:1010,max:1300,win:15,lose:5},
+  {min:1310,max:1500,win:16,lose:4},{min:1510,max:1800,win:17,lose:3},{min:1810,max:2000,win:18,lose:2},
+  {min:2010,max:2300,win:19,lose:1},{min:2310,max:2500,win:20,lose:0},{min:2510,max:2800,win:21,lose:-1},
+  {min:2810,max:null,win:22,lose:-2}
+];
+const MONTHS = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SUITS = ['♥','♦','♠','♣'];
+
+const S = {
+  role: null, authChecked: false, ready: false,
+  persons: {}, games: {},
+  store: null, formHash: null, demo: !FIREBASE_CONFIG
+};
+
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => typeof v === 'number' && Number.isFinite(v);
+const fmtDate = d => d ? d.split('-').reverse().join('/') : '';
+const longDate = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${+dd} de ${MONTHS[+m - 1]} de ${y}`; };
+const today = () => new Date().toLocaleDateString('pt-BR');
+const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const byName = (a, b) => a.name.localeCompare(b.name, 'pt-BR');
+const suitFor = id => SUITS[Math.abs(String(id).split('').reduce((h, c) => h + c.charCodeAt(0), 0)) % SUITS.length];
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+/* ---------- dados e cálculos ---------- */
+const gamesList = () => Object.values(S.games).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+const pname = pid => S.persons[pid]?.name || pid;
+const canEdit = () => S.role === 'editora';
+const played = (g, pid) => (g.scores?.[pid] || []).some(num);
+const dayTotal = (g, pid) => (g.scores?.[pid] || []).reduce((s, v) => s + (num(v) ? v : 0), 0);
+const gamePlayed = g => Object.keys(g.scores || {}).some(pid => played(g, pid));
+
+function rankRows(rows) {
+  rows.sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name, 'pt-BR'));
+  let pos = 0;
+  rows.forEach((r, i) => { if (i === 0 || r.pts !== rows[i - 1].pts) pos = i + 1; r.pos = pos; });
+  return rows;
+}
+
+function dayRanking(g) {
+  const pids = Object.keys(g.scores || {}).filter(pid => played(g, pid));
+  return rankRows(pids.map(pid => ({ pid, name: pname(pid), pts: dayTotal(g, pid), games: g.scores[pid] })));
+}
+
+function gameCols(g) {
+  const c = [0, 1, 2, 3].filter(i => Object.values(g.scores || {}).some(a => num(a?.[i])));
+  return c.length ? c : [0, 1, 2];
+}
+
+function pointsFor(diff, table) {
+  let row = table[0];
+  for (const r of table) if (diff >= r.min) row = r;
+  return row;
+}
+
+function playersOf(g) {
+  const fromList = g.players || [];
+  const fromScores = Object.keys(g.scores || {});
+  return [...new Set([...fromList, ...fromScores])].sort((a, b) => pname(a).localeCompare(pname(b), 'pt-BR'));
+}
+
+/* ---------- pedaços de interface ---------- */
+function personCell(pid) {
+  return `<span class="person">${esc(pname(pid))}</span>`;
+}
+
+const posBadge = p => `<span class="pos ${p <= 3 ? 'p' + p : ''}">${p}</span>`;
+
+function rankTable(rows, { cols = null } = {}) {
+  if (!rows.length) return '<p class="empty">Ainda não há pontos lançados.</p>';
+  const head = `<tr><th>#</th><th>Jogador</th>${cols ? cols.map(i => `<th class="num">${i + 1}º</th>`).join('') : ''}<th class="num">Pontos</th></tr>`;
+  const body = rows.map(r => `<tr><td>${posBadge(r.pos)}</td><td>${personCell(r.pid)}</td>${cols ? cols.map(i => `<td class="num">${num(r.games?.[i]) ? r.games[i] : '-'}</td>`).join('') : ''}<td class="num pts">${r.pts}</td></tr>`).join('');
+  return `<div class="table-wrap"><table class="rank"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+
+const shareButtons = (kind, id = '') => `<div class="actions">
+  <button type="button" class="btn secondary" data-action="print" data-kind="${kind}" data-id="${esc(id)}">Imprimir</button>
+  <button type="button" class="btn" data-action="image" data-kind="${kind}" data-id="${esc(id)}">Salvar imagem</button></div>`;
+
+function header() {
+  const [v] = route();
+  const tab = (key, label) => `<a href="#/${key}" class="${v === key || (key === 'jogos' && ['jogo', 'novo-jogo'].includes(v)) ? 'active' : ''}">${label}</a>`;
+  return `${S.demo ? '<div class="demo">Modo demonstração: Firebase ainda não configurado. Os dados ficam só neste navegador.</div>' : ''}
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="#/jogos"><img src="${LOGO}" alt="Tranca" width="52" height="52"></a>
+    <nav class="tabs" aria-label="Principal">${tab('jogos', 'Jogos')}${S.role === 'editora' ? tab('admin', 'Gerenciar') : ''}</nav>
+    <div class="top-right">
+      <button type="button" class="btn ghost sm" data-action="logout">Sair</button>
+    </div></div></header>`;
+}
+
+/* ---------- telas ---------- */
+function loginView() {
+  const inner = S.demo
+    ? `<h1>Tranca</h1><p class="hint">Modo demonstração: o Firebase ainda não foi configurado, então não há senha.</p>
+       <div class="stack"><button class="btn" data-action="demo-login" data-role="leitura">Entrar para visualizar</button>
+       <button class="btn secondary" data-action="demo-login" data-role="editora">Entrar como editora</button></div>`
+    : `<form data-form="login"><h1>Tranca</h1>
+       <label for="pw">Senha</label><input id="pw" name="pw" type="password" autocomplete="current-password" required>
+       <div class="stack"><button class="btn full" type="submit">Entrar</button></div>
+       <p class="err" id="login-err" role="alert"></p></form>`;
+  return `<div class="login"><img class="login-logo" src="${LOGO}" alt="Tranca" width="220" height="220"><div class="card login-card" data-suit="♥">${inner}</div></div>`;
+}
+
+function gamesView() {
+  const list = gamesList();
+  return `<section class="card" data-suit="♦">
+    <div class="toolbar"><div><h1>Jogos</h1><p class="sub" style="margin:0">Cada jogo é único. Toque para ver o ranking do dia.</p></div>
+    ${canEdit() ? '<a class="btn" href="#/novo-jogo">Novo jogo</a>' : ''}</div>
+    ${list.length ? `<div class="ev-list">${list.map(g => {
+      const n = playersOf(g).filter(p => played(g, p)).length;
+      const done = gamePlayed(g);
+      return `<a class="ev" href="#/jogo/${encodeURIComponent(g.id)}"><span class="ev-suit">${suitFor(g.id)}</span>
+        <span class="ev-date">${fmtDate(g.date).slice(0, 5)}</span><span>${longDate(g.date)}</span>
+        <span class="ev-meta"><span class="tag ${done ? 'realizado' : 'agendado'}">${done ? 'Realizado' : 'Agendado'}</span> ${done ? `· ${n} jogadores` : `· ${(g.players || []).length} na lista`}</span></a>`;
+    }).join('')}</div>` : '<p class="empty">Nenhum jogo ainda. Crie o primeiro para começar.</p>'}</section>`;
+}
+
+function gameView(id) {
+  const g = S.games[id];
+  if (!g) return notFound('Jogo não encontrado.');
+  const rows = dayRanking(g);
+  const cols = gameCols(g);
+  const sums = g.sumulas || [];
+  const pair = p => p.map(x => esc(pname(x))).join(' e ');
+  return `<section class="card" data-suit="${suitFor(id)}">
+    <a class="back" href="#/jogos">← Jogos</a>
+    <h1>Ranking do dia</h1>
+    <p class="sub">${longDate(g.date)}</p>
+    <div class="toolbar">${shareButtons('dia', id)}
+      ${canEdit() ? `<div class="actions">
+        <a class="btn" href="#/jogo/${encodeURIComponent(id)}/sumula">Nova súmula</a>
+        <a class="btn secondary" href="#/jogo/${encodeURIComponent(id)}/pontos">Lançar pontos</a>
+        <a class="btn secondary" href="#/jogo/${encodeURIComponent(id)}/folha">Folha em branco</a>
+        <a class="btn secondary" href="#/jogo/${encodeURIComponent(id)}/editar">Dados do jogo</a>
+      </div>` : ''}</div>
+    ${rankTable(rows, { cols })}
+  </section>
+  ${sums.length ? `<section class="card" data-suit="♠"><h2>Súmulas</h2>
+    <ul class="sumulas">${sums.map(s => `<li>
+      <div><strong>${s.game}º jogo</strong>${s.table ? ` · Mesa ${esc(s.table)}` : ''}<br>
+      <span class="muted">A: ${pair(s.pairA)} (${s.pointsA}) · B: ${pair(s.pairB)} (${s.pointsB}) · diff ${s.difference}</span></div>
+      ${canEdit() ? `<button type="button" class="btn danger sm" data-action="delete-sumula" data-ev="${esc(id)}" data-id="${esc(s.id)}">Excluir</button>` : ''}
+    </li>`).join('')}</ul></section>` : ''}
+  ${canEdit() ? `<section class="card" data-suit="♣"><button type="button" class="btn danger" data-action="delete-game" data-id="${esc(id)}">Excluir jogo</button></section>` : ''}`;
+}
+
+function gameFormView(id) {
+  if (!canEdit()) return noAccess();
+  const g = id ? S.games[id] : null;
+  if (id && !g) return notFound('Jogo não encontrado.');
+  const back = g ? `#/jogo/${encodeURIComponent(g.id)}` : '#/jogos';
+  const players = g ? playersOf(g) : [];
+  const known = Object.values(S.persons).sort(byName);
+  return `<section class="card" data-suit="♥"><a class="back" href="${back}">← Voltar</a>
+    <h1>${g ? 'Dados do jogo' : 'Novo jogo'}</h1>
+    <p class="hint">Inclua os jogadores deste jogo. Não há grupo fixo — a lista vale só para este encontro.</p>
+    <form data-form="game" data-id="${g ? esc(g.id) : ''}">
+      <label for="date">Data</label><input id="date" name="date" type="date" required value="${esc(g?.date || new Date().toISOString().slice(0, 10))}">
+      <fieldset><legend>Jogadores deste jogo</legend>
+        ${known.length ? `<p class="hint" style="margin-top:.2rem">Marque quem já jogou antes ou digite nomes novos abaixo.</p>
+        <div class="checks">${known.map(p => {
+          const on = players.includes(p.id);
+          return `<label class="check"><input type="checkbox" name="player" value="${esc(p.id)}" ${on ? 'checked' : ''}>${esc(p.name)}</label>`;
+        }).join('')}</div>` : '<p class="hint" style="margin-top:.2rem">Ainda não há nomes salvos. Digite os jogadores abaixo.</p>'}
+        <label for="newPlayers">Novos jogadores</label>
+        <textarea id="newPlayers" name="newPlayers" placeholder="Um nome por linha, ou separados por vírgula"></textarea>
+      </fieldset>
+      <div class="form-actions"><a class="btn secondary" href="${back}">Cancelar</a><button class="btn" type="submit">Salvar</button></div>
+    </form></section>`;
+}
+
+function pointsFormView(id) {
+  if (!canEdit()) return noAccess();
+  const g = S.games[id];
+  if (!g) return notFound('Jogo não encontrado.');
+  const pids = playersOf(g);
+  if (!pids.length) return `<section class="card" data-suit="♠"><a class="back" href="#/jogo/${encodeURIComponent(id)}">← Voltar</a>
+    <h1>Lançar pontos</h1><p class="hint">Inclua jogadores em <a href="#/jogo/${encodeURIComponent(id)}/editar">Dados do jogo</a> antes de lançar pontos.</p></section>`;
+  return `<section class="card" data-suit="♦"><a class="back" href="#/jogo/${encodeURIComponent(id)}">← Voltar</a>
+    <h1>Lançar pontos</h1>
+    <p class="hint">Digite os pontos de ranking de cada jogador em cada jogo da noite. Deixe em branco quem não jogou. Valores negativos são aceitos.</p>
+    <form data-form="points" data-id="${esc(id)}">
+      <div class="table-wrap"><table class="rank"><thead><tr><th>Jogador</th><th class="num">1º</th><th class="num">2º</th><th class="num">3º</th><th class="num">4º</th><th class="num">Total</th></tr></thead><tbody>
+      ${pids.map(pid => {
+        const vals = [0, 1, 2, 3].map(i => g.scores?.[pid]?.[i]);
+        const tot = vals.filter(num).reduce((a, b) => a + b, 0);
+        const has = vals.some(num);
+        return `<tr><td>${esc(pname(pid))}</td>
+          ${[0, 1, 2, 3].map(i => `<td class="num"><input class="score" type="number" step="1" name="s:${esc(pid)}:${i}" value="${num(vals[i]) ? vals[i] : ''}" aria-label="${esc(pname(pid))}, ${i + 1}º jogo"></td>`).join('')}
+          <td class="num pts" data-total>${has ? tot : '-'}</td></tr>`;
+      }).join('')}
+      </tbody></table></div>
+      <div class="form-actions"><a class="btn secondary" href="#/jogo/${encodeURIComponent(id)}">Cancelar</a><button class="btn" type="submit">Salvar pontos</button></div>
+    </form></section>`;
+}
+
+function sheetCount(sel) {
+  return `${sel.size} jogador${sel.size === 1 ? '' : 'es'}`;
+}
+
+function sheetFormView(id) {
+  if (!canEdit()) return noAccess();
+  const g = S.games[id];
+  if (!g) return notFound('Jogo não encontrado.');
+  const pids = playersOf(g);
+  const selected = new Set(g.attendees?.length ? g.attendees : pids);
+  return `<section class="card" data-suit="♣"><a class="back" href="#/jogo/${encodeURIComponent(id)}">← Voltar</a>
+    <h1>Folha de anotações</h1>
+    <p class="hint">Marque quem vai na folha em branco para anotar as rodadas à mão.</p>
+    <form data-form="sheet" data-id="${esc(id)}">
+      <fieldset><legend>Participantes</legend>
+        <div class="actions" style="margin-bottom:.5rem">
+          <button type="button" class="btn secondary sm" data-action="check-all" data-on="1">Marcar todos</button>
+          <button type="button" class="btn secondary sm" data-action="check-all" data-on="0">Desmarcar</button>
+        </div>
+        <div class="checks">${pids.map(pid => `<label class="check"><input type="checkbox" name="who" value="${esc(pid)}" ${selected.has(pid) ? 'checked' : ''}>${esc(pname(pid))}</label>`).join('') || '<p class="empty">Nenhum jogador neste jogo.</p>'}</div>
+        <label for="newGuests">Incluir nomes extras</label>
+        <textarea id="newGuests" name="newGuests" placeholder="Um nome por linha, ou separados por vírgula"></textarea>
+        <p class="muted" id="sheet-count">${sheetCount(selected)}</p>
+      </fieldset>
+      <div class="form-actions">
+        <a class="btn secondary" href="#/jogo/${encodeURIComponent(id)}">Cancelar</a>
+        <button class="btn secondary" type="submit" name="op" value="save">Só salvar lista</button>
+        <button class="btn" type="submit" name="op" value="print">Salvar e imprimir</button>
+      </div>
+    </form></section>`;
+}
+
+function sumulaFormView(id) {
+  if (!canEdit()) return noAccess();
+  const g = S.games[id];
+  if (!g) return notFound('Jogo não encontrado.');
+  const pids = playersOf(g);
+  if (pids.length < 4) return `<section class="card" data-suit="♠"><a class="back" href="#/jogo/${encodeURIComponent(id)}">← Voltar</a>
+    <h1>Nova súmula</h1><p class="hint">É preciso ter pelo menos 4 jogadores. Ajuste em <a href="#/jogo/${encodeURIComponent(id)}/editar">Dados do jogo</a>.</p></section>`;
+  const nextGame = Math.min(4, Math.max(0, ...(g.sumulas || []).map(s => s.game)) + 1);
+  const opts = `<option value="">Escolha…</option>${pids.map(p => `<option value="${esc(p)}">${esc(pname(p))}</option>`).join('')}`;
+  const table = g.scoreTable || DEFAULT_TABLE;
+  return `<section class="card" data-suit="♠"><a class="back" href="#/jogo/${encodeURIComponent(id)}">← Voltar</a>
+    <h1>Nova súmula</h1>
+    <p class="sub">${longDate(g.date)}</p>
+    <form data-form="sumula" data-id="${esc(id)}">
+      <div class="grid2">
+        <div><label for="s-game">Jogo da noite</label><select id="s-game" name="game">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === nextGame ? 'selected' : ''}>${n}º jogo</option>`).join('')}</select></div>
+        <div><label for="s-table">Mesa</label><input id="s-table" name="table" inputmode="numeric" placeholder="Ex.: 1"></div>
+      </div>
+      <div class="grid2">
+        <fieldset><legend>Dupla A</legend><label for="a1">Jogador 1</label><select id="a1" name="a1">${opts}</select><label for="a2">Jogador 2</label><select id="a2" name="a2">${opts}</select></fieldset>
+        <fieldset><legend>Dupla B</legend><label for="b1">Jogador 1</label><select id="b1" name="b1">${opts}</select><label for="b2">Jogador 2</label><select id="b2" name="b2">${opts}</select></fieldset>
+      </div>
+      <fieldset><legend>Pontos das rodadas</legend>
+        <div class="table-wrap"><table class="rank"><thead><tr><th>Rodada</th><th class="num">Dupla A</th><th class="num">Dupla B</th></tr></thead><tbody>
+        ${[0, 1, 2, 3].map(i => `<tr><td>${i + 1}ª rodada</td><td class="num"><input class="score" type="number" step="1" name="ra${i}" aria-label="Dupla A, ${i + 1}ª rodada"></td><td class="num"><input class="score" type="number" step="1" name="rb${i}" aria-label="Dupla B, ${i + 1}ª rodada"></td></tr>`).join('')}
+        </tbody><tfoot><tr><th>Total</th><th class="num pts" id="ta">0</th><th class="num pts" id="tb">0</th></tr></tfoot></table></div>
+      </fieldset>
+      <div class="result" id="sumula-result" aria-live="polite"><p>Preencha as rodadas para ver o resultado.</p></div>
+      <details><summary>Tabela de conversão da diferença</summary>
+        <table class="rank mini"><thead><tr><th>Diferença</th><th class="num">Vencedores</th><th class="num">Perdedores</th></tr></thead><tbody>
+        ${table.map(r => `<tr><td>${r.max == null ? r.min + ' ou mais' : r.min + ' a ' + r.max}</td><td class="num">${r.win}</td><td class="num">${r.lose}</td></tr>`).join('')}</tbody></table></details>
+      <div class="form-actions"><a class="btn secondary" href="#/jogo/${encodeURIComponent(id)}">Cancelar</a><button class="btn" type="submit">Salvar súmula</button></div>
+    </form></section>`;
+}
+
+function adminView() {
+  if (!canEdit()) return noAccess();
+  const people = Object.values(S.persons).sort(byName);
+  return `<section class="card" data-suit="♥"><h1>Pessoas</h1>
+    <p class="hint">Nomes reaproveitáveis ao montar a lista de um jogo. Não há grupo fixo nem ranking acumulado.</p>
+    ${people.map(p => `<div class="person-row" data-id="${esc(p.id)}">
+      <input name="name" value="${esc(p.name)}" aria-label="Nome">
+      <button type="button" class="btn secondary sm" data-action="save-person" data-id="${esc(p.id)}">Salvar</button></div>`).join('') || '<p class="empty">Nenhuma pessoa cadastrada.</p>'}
+    <form data-form="add-person" class="inline-form"><label for="np">Adicionar pessoa</label>
+      <input id="np" name="name" placeholder="Nome" required>
+      <button class="btn" type="submit">Adicionar</button></form></section>
+    <section class="card" data-suit="♣"><h1>Backup</h1>
+    <p class="hint">Baixa um JSON com pessoas e jogos deste navegador/projeto.</p>
+    <button type="button" class="btn secondary" data-action="backup">Baixar backup</button></section>`;
+}
+
+const notFound = msg => `<section class="card" data-suit="♠"><h1>Ops</h1><p>${esc(msg)}</p><a class="btn secondary" href="#/jogos">Ir para os jogos</a></section>`;
+const noAccess = () => `<section class="card" data-suit="♠"><h1>Sem permissão</h1><p>Esta área é só para a editora.</p><a class="btn secondary" href="#/jogos">Ir para os jogos</a></section>`;
+
+/* ---------- impressão e imagem ---------- */
+function sheetHTML(kind, id, forImage) {
+  const g = S.games[id];
+  const cols = gameCols(g);
+  const rows = dayRanking(g);
+  const title = 'Ranking do dia';
+  const sub = longDate(g.date);
+  const table = `<tr><th>#</th><th>Jogador</th>${cols.map(i => `<th class="num">${i + 1}º</th>`).join('')}<th class="num">Pontos</th></tr>` +
+    rows.map(r => `<tr><td>${r.pos}º</td><td>${esc(pname(r.pid))}</td>${cols.map(i => `<td class="num">${num(r.games[i]) ? r.games[i] : '-'}</td>`).join('')}<td class="num pts">${r.pts}</td></tr>`).join('');
+  return `<div class="sheet ${forImage ? 'sheet-img' : ''}"><div class="sheet-head"><img src="${LOGO}" alt=""><div><h1>${title}</h1><p>${sub}</p></div></div>
+    <table>${table}</table><p class="sheet-foot">Tranca · gerado em ${today()}</p></div>`;
+}
+
+function folhaSheetHTML(g) {
+  const people = (g.attendees || playersOf(g)).filter(pid => S.persons[pid]).sort((a, b) => pname(a).localeCompare(pname(b), 'pt-BR'));
+  const rowH = Math.min(10, Math.max(5, 150 / (people.length + 4))).toFixed(1);
+  const cols = ['1ª rodada', '2ª rodada', 'Parcial', '3ª rodada', 'Total', 'Ranking<br>do dia'];
+  const sumCls = i => i === 2 || i === 4 ? ' class="sum"' : '';
+  const blank = cols.map((_, i) => `<td${sumCls(i)}></td>`).join('');
+  const line = pid => `<tr><td class="nm">${esc(pname(pid))}</td>${blank}</tr>`;
+  return `<div class="sheet sheet-folha" style="--row:${rowH}mm"><div class="sheet-head"><img src="${LOGO}" alt=""><div><h1>Jogo de ${fmtDate(g.date)}</h1><p>Folha de anotações</p></div></div>
+    <table><thead><tr><th class="c-nm">Jogador</th>${cols.map((c, i) => `<th${sumCls(i)}>${c}</th>`).join('')}</tr></thead>
+    <tbody>${people.map(line).join('')}${`<tr><td class="nm"></td>${blank}</tr>`.repeat(3)}</tbody></table>
+    <p class="sheet-foot">Tranca · gerado em ${today()}</p></div>`;
+}
+
+const imagesLoaded = el => Promise.all([...el.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+
+function loadScript(src) {
+  if (loadScript.cache?.[src]) return loadScript.cache[src];
+  loadScript.cache ||= {};
+  return loadScript.cache[src] = new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loadScript.cache[src]; fail(new Error('Falha ao carregar ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+
+async function printSheet(kind, id, g = null) {
+  const pa = document.getElementById('print-area');
+  pa.innerHTML = kind === 'folha' ? folhaSheetHTML(g || S.games[id]) : sheetHTML(kind, id, false);
+  await imagesLoaded(pa);
+  window.print();
+}
+
+async function saveImage(kind, id) {
+  toast('Gerando imagem…');
+  try {
+    await loadScript(H2C);
+    const host = document.createElement('div');
+    host.className = 'sheet-host';
+    host.innerHTML = sheetHTML(kind, id, true);
+    document.body.appendChild(host);
+    await imagesLoaded(host);
+    const canvas = await window.html2canvas(host.firstElementChild, { scale: 1, backgroundColor: '#ffffff' });
+    host.remove();
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    const name = `tranca-ranking-do-dia-${id}.png`;
+    const file = new File([blob], name, { type: 'image/png' });
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Tranca' }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    toast('Imagem salva');
+  } catch (e) {
+    console.error(e); toast('Não foi possível gerar a imagem.');
+  }
+}
+
+/* ---------- armazenamento ---------- */
+const clean = o => JSON.parse(JSON.stringify(o));
+
+const LocalStore = {
+  KEY: 'tranca-demo-v1',
+  async init() {
+    const raw = localStorage.getItem(this.KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      S.persons = d.persons || {};
+      S.games = d.games || {};
+    }
+    S.role = sessionStorage.getItem('tranca-demo-role');
+    S.authChecked = true; S.ready = true;
+  },
+  persist() { localStorage.setItem(this.KEY, JSON.stringify({ persons: S.persons, games: S.games })); },
+  async savePerson(p) { S.persons[p.id] = clean(p); this.persist(); },
+  async deletePerson(id) { delete S.persons[id]; this.persist(); },
+  async saveGame(g) { S.games[g.id] = clean(g); this.persist(); },
+  async deleteGame(id) { delete S.games[id]; this.persist(); },
+  async login(role) { S.role = role; sessionStorage.setItem('tranca-demo-role', role); render(); },
+  async logout() { sessionStorage.removeItem('tranca-demo-role'); S.role = null; render(); }
+};
+
+const FirebaseStore = {
+  subs: [],
+  async init() {
+    const [{ initializeApp }, authMod, fs] = await Promise.all([
+      import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')
+    ]);
+    this.fs = fs; this.authMod = authMod;
+    const fapp = initializeApp(FIREBASE_CONFIG);
+    this.auth = authMod.getAuth(fapp);
+    this.db = fs.getFirestore(fapp);
+    authMod.onAuthStateChanged(this.auth, user => {
+      S.authChecked = true;
+      this.unsubAll();
+      S.persons = {}; S.games = {}; S.ready = false;
+      if (!user) { S.role = null; render(); return; }
+      S.role = user.email === ACCOUNTS.editora ? 'editora' : 'leitura';
+      render();
+      this.subscribe();
+    });
+  },
+  unsubAll() { this.subs.forEach(u => u()); this.subs = []; },
+  subscribe() {
+    const { collection, onSnapshot } = this.fs;
+    const fail = e => { console.error(e); toast('Erro de conexão com o banco de dados.'); };
+    let gotP = false, gotG = false;
+    const changed = () => { if (gotP && gotG) S.ready = true; dataChanged(); };
+    this.subs.push(onSnapshot(collection(this.db, 'persons'), snap => {
+      const m = {}; snap.forEach(d => { m[d.id] = { id: d.id, ...d.data() }; });
+      S.persons = m; gotP = true; changed();
+    }, fail));
+    this.subs.push(onSnapshot(collection(this.db, 'games'), snap => {
+      const m = {}; snap.forEach(d => { m[d.id] = { id: d.id, ...d.data() }; });
+      S.games = m; gotG = true; changed();
+    }, fail));
+  },
+  async login(pw) {
+    const { signInWithEmailAndPassword } = this.authMod;
+    try { await signInWithEmailAndPassword(this.auth, ACCOUNTS.leitura, pw); }
+    catch { await signInWithEmailAndPassword(this.auth, ACCOUNTS.editora, pw); }
+  },
+  logout() { return this.authMod.signOut(this.auth); },
+  savePerson(p) { return this.fs.setDoc(this.fs.doc(this.db, 'persons', p.id), clean(p)); },
+  deletePerson(id) { return this.fs.deleteDoc(this.fs.doc(this.db, 'persons', id)); },
+  saveGame(g) { return this.fs.setDoc(this.fs.doc(this.db, 'games', g.id), clean(g)); },
+  deleteGame(id) { return this.fs.deleteDoc(this.fs.doc(this.db, 'games', id)); }
+};
+
+async function save(fn, okMsg) {
+  try { await fn(); if (okMsg) toast(okMsg); return true; }
+  catch (e) { console.error(e); toast('Não foi possível salvar' + (e.code === 'permission-denied' ? ': sem permissão.' : '.')); return false; }
+}
+
+function uniqueGameId(date) {
+  let id = date, i = 2;
+  while (S.games[id]) id = `${date}-${i++}`;
+  return id;
+}
+
+function uniquePersonId(name) {
+  const base = slug(name) || 'pessoa';
+  let id = base, i = 2;
+  while (S.persons[id]) id = `${base}-${i++}`;
+  return id;
+}
+
+/* ---------- navegação e renderização ---------- */
+const route = () => (location.hash.replace(/^#\/?/, '') || 'jogos').split('/').map(decodeURIComponent);
+const FORM_VIEWS = ['novo-jogo', 'admin'];
+const isFormRoute = ([v, , sub]) => FORM_VIEWS.includes(v) || (v === 'jogo' && ['editar', 'pontos', 'sumula', 'folha'].includes(sub));
+
+function go(hash) {
+  S.formHash = null;
+  if (location.hash === hash) render(); else location.hash = hash;
+}
+
+function render() {
+  if (!S.authChecked) { app.innerHTML = '<div class="loading">Carregando…</div>'; return; }
+  if (!S.role) { app.innerHTML = loginView(); return; }
+  if (!S.ready) { app.innerHTML = '<div class="loading">Carregando dados…</div>'; return; }
+  const r = route();
+  const [v, id, sub] = r;
+  let body;
+  if (v === 'jogos' || v === 'ranking') body = gamesView();
+  else if (v === 'novo-jogo') body = gameFormView(null);
+  else if (v === 'jogo' && sub === 'editar') body = gameFormView(id);
+  else if (v === 'jogo' && sub === 'pontos') body = pointsFormView(id);
+  else if (v === 'jogo' && sub === 'sumula') body = sumulaFormView(id);
+  else if (v === 'jogo' && sub === 'folha') body = sheetFormView(id);
+  else if (v === 'jogo') body = gameView(id);
+  else if (v === 'admin') body = adminView();
+  else body = notFound('Página não encontrada.');
+  app.innerHTML = header() + `<main>${body}</main>`;
+  S.formHash = isFormRoute(r) ? location.hash : null;
+}
+
+function dataChanged() {
+  if (S.formHash && S.formHash === location.hash && app.querySelector('form[data-form]')) return;
+  render();
+}
+
+window.addEventListener('hashchange', () => { S.formHash = null; render(); window.scrollTo(0, 0); });
+
+/* ---------- ações ---------- */
+const actions = {
+  logout() { S.store.logout(); },
+  'demo-login'(el) { S.store.login(el.dataset.role); },
+  print(el) { printSheet(el.dataset.kind, el.dataset.id); },
+  image(el) { saveImage(el.dataset.kind, el.dataset.id); },
+  'check-all'(el) {
+    el.closest('fieldset').querySelectorAll('input[name=who]').forEach(i => { i.checked = el.dataset.on === '1'; });
+    updateSheetCount(el.closest('form'));
+  },
+  async 'delete-game'(el) {
+    const g = S.games[el.dataset.id];
+    if (!confirm(`Excluir o jogo de ${fmtDate(g.date)} e todos os pontos dele?`)) return;
+    if (await save(() => S.store.deleteGame(g.id), 'Jogo excluído')) go('#/jogos');
+  },
+  async 'delete-sumula'(el) {
+    const g = structuredClone(S.games[el.dataset.ev]);
+    const su = (g.sumulas || []).find(s => s.id === el.dataset.id);
+    if (!su || !confirm(`Excluir a súmula do ${su.game}º jogo? Os pontos dessas 4 pessoas nesse jogo serão apagados.`)) return;
+    g.sumulas = g.sumulas.filter(s => s.id !== su.id);
+    const clear = (pids, pts) => pids.forEach(pid => {
+      const a = g.scores[pid];
+      if (a && a[su.game - 1] === pts) {
+        a[su.game - 1] = null;
+        if (!a.some(num)) delete g.scores[pid];
+      }
+    });
+    clear(su.pairA, su.pointsA); clear(su.pairB, su.pointsB);
+    g.status = gamePlayed(g) ? 'realizado' : 'agendado';
+    if (await save(() => S.store.saveGame(g), 'Súmula excluída')) render();
+  },
+  async 'save-person'(el) {
+    const row = el.closest('.person-row');
+    const name = row.querySelector('[name=name]').value.trim();
+    if (!name) return toast('Informe o nome.');
+    const p = { id: el.dataset.id, name };
+    if (await save(() => S.store.savePerson(p), 'Pessoa salva')) { S.persons[p.id] = p; render(); }
+  },
+  backup() {
+    const data = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      persons: Object.values(S.persons),
+      games: Object.values(S.games)
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = `tranca-backup.json`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+};
+
+/* ---------- formulários ---------- */
+function readSumula(f, scoreTable) {
+  const vals = k => [0, 1, 2, 3].map(i => { const v = f[k + i].value.trim(); return v === '' ? null : parseInt(v, 10); });
+  const ra = vals('ra'), rb = vals('rb');
+  const sum = a => a.reduce((s, v) => s + (num(v) ? v : 0), 0);
+  const ta = sum(ra), tb = sum(rb), diff = Math.abs(ta - tb);
+  const row = pointsFor(diff, scoreTable || DEFAULT_TABLE);
+  const aWins = ta >= tb;
+  return {
+    game: +f.game.value, table: f.table.value.trim(),
+    a: [f.a1.value, f.a2.value], b: [f.b1.value, f.b2.value],
+    ra, rb, ta, tb, diff, ptsA: aWins ? row.win : row.lose, ptsB: aWins ? row.lose : row.win,
+    filled: ra.some(num) || rb.some(num)
+  };
+}
+
+function updateSumula(f) {
+  const g = S.games[f.dataset.id];
+  const r = readSumula(f, g?.scoreTable);
+  f.querySelector('#ta').textContent = r.ta;
+  f.querySelector('#tb').textContent = r.tb;
+  const out = f.querySelector('#sumula-result');
+  if (!r.filled) { out.innerHTML = '<p>Preencha as rodadas para ver o resultado.</p>'; return; }
+  const who = r.ta === r.tb ? 'Empate' : r.ta > r.tb ? 'Dupla A vence' : 'Dupla B vence';
+  out.innerHTML = `<p><strong>Diferença: ${r.diff}</strong> · ${who}</p><p>Dupla A: <strong>${r.ptsA}</strong> pontos para cada · Dupla B: <strong>${r.ptsB}</strong> pontos para cada</p>`;
+}
+
+function updateSheetCount(f) {
+  f.querySelector('#sheet-count').textContent = sheetCount(new Set([...f.querySelectorAll('input[name=who]:checked')].map(i => i.value)));
+}
+
+async function ensurePlayers(text) {
+  const ids = [];
+  for (const n of text.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean)) {
+    let p = Object.values(S.persons).find(x => x.name.toLowerCase() === n.toLowerCase());
+    if (!p) {
+      p = { id: uniquePersonId(n), name: n };
+      if (!await save(() => S.store.savePerson(p))) return null;
+      S.persons[p.id] = p;
+    }
+    ids.push(p.id);
+  }
+  return ids;
+}
+
+const forms = {
+  async login(f) {
+    const btn = f.querySelector('button'); const err = f.querySelector('#login-err');
+    btn.disabled = true; err.textContent = '';
+    try { await S.store.login(f.pw.value); }
+    catch (e) { err.textContent = e.code === 'auth/too-many-requests' ? 'Muitas tentativas. Aguarde alguns minutos.' : 'Senha incorreta.'; btn.disabled = false; }
+  },
+  async game(f) {
+    const id = f.dataset.id;
+    const date = f.date.value;
+    if (!date) return toast('Informe a data.');
+    const checked = [...f.querySelectorAll('input[name=player]:checked')].map(i => i.value);
+    const added = await ensurePlayers(f.newPlayers.value);
+    if (!added) return;
+    const players = [...new Set([...checked, ...added])];
+    if (!players.length) return toast('Inclua pelo menos um jogador.');
+    const g = id ? structuredClone(S.games[id]) : {
+      id: uniqueGameId(date), scores: {}, sumulas: [], scoreTable: DEFAULT_TABLE
+    };
+    if (id && date !== g.date && !S.games[uniqueGameId(date)] && !S.games[date]) {
+      /* keep same id when editing; date can change freely on same document */
+    }
+    g.date = date;
+    delete g.hosts;
+    delete g.location;
+    const scored = Object.keys(g.scores || {}).filter(pid => played(g, pid));
+    g.players = [...new Set([...players, ...scored])];
+    g.status = gamePlayed(g) ? 'realizado' : 'agendado';
+    if (await save(() => S.store.saveGame(g), 'Jogo salvo')) go('#/jogo/' + encodeURIComponent(g.id));
+  },
+  async points(f) {
+    const g = structuredClone(S.games[f.dataset.id]);
+    const scores = {};
+    f.querySelectorAll('input.score').forEach(inp => {
+      const v = inp.value.trim(); if (v === '') return;
+      const n = parseInt(v, 10); if (!Number.isFinite(n)) return;
+      const [, pid, i] = inp.name.split(':');
+      (scores[pid] ||= [null, null, null, null])[+i] = n;
+    });
+    g.scores = scores;
+    g.players = [...new Set([...(g.players || []), ...Object.keys(scores)])];
+    g.status = gamePlayed(g) ? 'realizado' : 'agendado';
+    if (await save(() => S.store.saveGame(g), 'Pontos salvos')) go('#/jogo/' + encodeURIComponent(g.id));
+  },
+  async sumula(f) {
+    const r = readSumula(f, S.games[f.dataset.id]?.scoreTable);
+    const all = [...r.a, ...r.b];
+    if (all.some(x => !x)) return toast('Escolha as 4 pessoas.');
+    if (new Set(all).size !== 4) return toast('Cada pessoa só pode aparecer uma vez.');
+    if (!r.filled) return toast('Preencha os pontos das rodadas.');
+    const g = structuredClone(S.games[f.dataset.id]);
+    g.scores ||= {};
+    const gi = r.game - 1;
+    const conflicts = [...r.a.map(p => [p, r.ptsA]), ...r.b.map(p => [p, r.ptsB])].filter(([p, v]) => num(g.scores[p]?.[gi]) && g.scores[p][gi] !== v);
+    if (conflicts.length && !confirm(`${conflicts.map(([p]) => pname(p)).join(', ')} já tem pontos no ${r.game}º jogo. Substituir?`)) return;
+    const set = (p, v) => { (g.scores[p] ||= [null, null, null, null])[gi] = v; };
+    r.a.forEach(p => set(p, r.ptsA)); r.b.forEach(p => set(p, r.ptsB));
+    g.sumulas = [...(g.sumulas || []), {
+      id: Date.now().toString(36), game: r.game, table: r.table, pairA: r.a, pairB: r.b,
+      roundsA: r.ra, roundsB: r.rb, totalA: r.ta, totalB: r.tb, difference: r.diff, pointsA: r.ptsA, pointsB: r.ptsB
+    }];
+    g.players = [...new Set([...(g.players || []), ...all])];
+    g.status = 'realizado';
+    if (await save(() => S.store.saveGame(g), 'Súmula salva')) go('#/jogo/' + encodeURIComponent(g.id));
+  },
+  async sheet(f, btn) {
+    const added = await ensurePlayers(f.newGuests.value);
+    if (!added) return;
+    const who = [...new Set([...[...f.querySelectorAll('input[name=who]:checked')].map(i => i.value), ...added])];
+    if (!who.length) return toast('Marque pelo menos um participante.');
+    const g = structuredClone(S.games[f.dataset.id]);
+    g.attendees = who;
+    g.players = [...new Set([...(g.players || []), ...who])];
+    if (!await save(() => S.store.saveGame(g), 'Lista salva')) return;
+    if (btn?.value === 'print') await printSheet('folha', g.id, g);
+    go('#/jogo/' + encodeURIComponent(g.id));
+  },
+  async 'add-person'(f) {
+    const name = f.name.value.trim(); if (!name) return;
+    const p = { id: uniquePersonId(name), name };
+    if (await save(() => S.store.savePerson(p), 'Pessoa adicionada')) { S.persons[p.id] = p; render(); }
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  e.preventDefault();
+  actions[el.dataset.action]?.(el);
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  forms[f.dataset.form]?.(f, e.submitter);
+});
+
+document.addEventListener('input', e => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  if (f.dataset.form === 'sumula') updateSumula(f);
+  if (f.dataset.form === 'sheet' && e.target.name === 'who') updateSheetCount(f);
+  if (f.dataset.form === 'points' && e.target.classList.contains('score')) {
+    const tr = e.target.closest('tr');
+    const vals = [...tr.querySelectorAll('input.score')].map(i => parseInt(i.value, 10)).filter(Number.isFinite);
+    tr.querySelector('[data-total]').textContent = vals.length ? vals.reduce((a, b) => a + b, 0) : '-';
+  }
+});
+
+/* ---------- início ---------- */
+(function suitsBackground() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><g fill="#fff" fill-opacity=".08" font-family="serif" font-size="26"><text x="8" y="32">♠</text><text x="68" y="32">♥</text><text x="38" y="92">♣</text><text x="98" y="92">♦</text></g></svg>`;
+  document.body.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
+
+(async function start() {
+  S.store = S.demo ? LocalStore : FirebaseStore;
+  try { await S.store.init(); }
+  catch (e) { console.error(e); app.innerHTML = '<div class="loading">Não foi possível conectar. Verifique a internet e recarregue a página.</div>'; return; }
+  render();
+})();
+</script>
+</body>
+</html>
